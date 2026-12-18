@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [0.3.28] - 2026-12-18
+
 ### Fixed
 
 - Add static `US8` and `US 8` aliases for the US-8: eight Gigabit copper ports,

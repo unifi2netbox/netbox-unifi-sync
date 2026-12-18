@@ -6,6 +6,17 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Treat UniFi transport errors as failed resource writes, including delete,
+  instead of interpreting status code 0 as success.
+- Follow Integration API total counts across short pages for both sites and
+  resources; tolerate invalid page-limit metadata and stop on empty pages.
+- Reject non-finite retry backoff values and use the configured defaults.
+- Preserve ORM lookup exceptions instead of converting database failures into
+  missing objects or empty collections. Genuine missing-object results remain
+  unchanged.
+
+### Fixed
+
 - Add static `US8` and `US 8` aliases for the US-8: eight Gigabit copper ports,
   desktop height and no PoE budget. These supply fallback specs when community
   data is unavailable while preserving richer library templates when present.

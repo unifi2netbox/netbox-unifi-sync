@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 import os
 import secrets
 import threading
@@ -13,6 +14,7 @@ import requests
 from urllib3.exceptions import InsecureRequestWarning
 
 from .sites import Sites
+from .pagination import has_more_pages
 
 file_lock = threading.Lock()
 
@@ -195,9 +197,9 @@ class Unifi:
                 f"Invalid float value for {name}: {raw_value}. Using default {default}."
             )
             return default
-        if value < minimum:
+        if not math.isfinite(value) or value < minimum:
             logger.warning(
-                f"Value for {name} must be >= {minimum}. Using default {default}."
+                f"Value for {name} must be finite and >= {minimum}. Using default {default}."
             )
             return default
         return value
@@ -943,10 +945,7 @@ class Unifi:
                 break
 
             offset += len(data)
-            total_count = response.get("totalCount")
-            if isinstance(total_count, int) and offset >= total_count:
-                break
-            if len(data) < response.get("limit", limit):
+            if not has_more_pages(response, offset, len(data), limit):
                 break
 
         site_dict = {}

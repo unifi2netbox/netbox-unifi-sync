@@ -1,5 +1,7 @@
 import logging
 
+from .pagination import has_more_pages
+
 logger = logging.getLogger(__name__)
 
 class BaseResource:
@@ -55,7 +57,7 @@ class BaseResource:
             return None
         if isinstance(response, dict):
             status_code = response.get("statusCode")
-            if isinstance(status_code, int) and status_code >= 400:
+            if isinstance(status_code, int) and (status_code == 0 or status_code >= 400):
                 return None
             meta = response.get("meta")
             if isinstance(meta, dict):
@@ -153,10 +155,7 @@ class BaseResource:
                 if not batch:
                     break
                 offset += len(batch)
-                total_count = response.get("totalCount")
-                if isinstance(total_count, int) and offset >= total_count:
-                    break
-                if len(batch) < response.get("limit", limit):
+                if not has_more_pages(response, offset, len(batch), limit):
                     break
             logger.debug(f"Retrieved total {len(all_items)} items from {self.endpoint}")
             return all_items

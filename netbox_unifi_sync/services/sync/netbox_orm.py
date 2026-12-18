@@ -364,14 +364,14 @@ class _Endpoint:
                 return None
             except Exception as exc:
                 logger.debug("ORM .get(pk=%s) error for %s: %s", pk, self._model.__name__, exc)
-                return None
+                raise
         qs = self._qs()
         translated = self._translate_kwargs(kwargs)
         try:
             matches = list(qs.filter(**translated))
         except Exception as exc:
             logger.debug("ORM .get() filter error for %s %s: %s", self._model.__name__, kwargs, exc)
-            return None
+            raise
         if not matches:
             return None
         if len(matches) > 1:
@@ -387,14 +387,14 @@ class _Endpoint:
             return _wrap_many(qs.filter(**translated))
         except Exception as exc:
             logger.debug("ORM .filter() error for %s %s: %s", self._model.__name__, kwargs, exc)
-            return []
+            raise
 
     def all(self) -> list["_OrmObject"]:
         try:
             return _wrap_many(self._qs())
         except Exception as exc:
             logger.debug("ORM .all() error for %s: %s", self._model.__name__, exc)
-            return []
+            raise
 
     @staticmethod
     def _fk_fields(model) -> set[str]:

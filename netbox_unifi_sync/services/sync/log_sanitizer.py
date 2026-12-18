@@ -8,9 +8,23 @@ import re
 REDACTED = "[REDACTED]"
 
 _REDACTION_RULES = (
+    # Match quoted values before token-style rules so whitespace, separators and
+    # escaped quotes inside a credential cannot leave a readable suffix behind.
     (
         re.compile(
-            r"(?i)(\bAuthorization\b['\"]?\s*[:=]\s*['\"]?(?:Bearer|Token)\s+)([^'\",\s}]+)"
+            r"(?i)(['\"]?(?:NETBOX_TOKEN|UNIFI_API_KEY|UNIFI_PASSWORD|UNIFI_MFA_SECRET|API_KEY|ACCESS_TOKEN|TOKEN|PASSWORD|SECRET|CSRF_TOKEN|X_CSRF_TOKEN)['\"]?\s*[:=]\s*)"
+            r"(?:\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*')"
+        ),
+        lambda match: (
+            match.group(1)
+            + match.group(0)[len(match.group(1))]
+            + REDACTED
+            + match.group(0)[-1]
+        ),
+    ),
+    (
+        re.compile(
+            r"(?i)(\bAuthorization\b['\"]?\s*[:=]\s*['\"]?(?:Bearer|Token|Basic)\s+)([^'\",\s}]+)"
         ),
         rf"\1{REDACTED}",
     ),

@@ -1,4 +1,7 @@
 import logging
+import sys
+
+import pytest
 
 from netbox_unifi_sync.services.sync.log_sanitizer import REDACTED, SensitiveDataFormatter, redact_text
 
@@ -46,3 +49,31 @@ def test_formatter_redacts_final_rendered_message():
     rendered = formatter.format(record)
     assert "abcd1234" not in rendered
     assert f"Authorization=Token {REDACTED}" in rendered
+
+
+@pytest.mark.parametrize("text, secret", [
+    ('{"password": "two word swordfish", "other": "visible"}', 'two word swordfish'),
+    ("{'UNIFI_PASSWORD': 'two word swordfish', 'other': 'visible'}", 'two word swordfish'),
+    ('password="comma, and ampersand & secret" other=visible', 'comma, and ampersand & secret'),
+    ('Authorization: Basic dXNlcjpwYXNz', 'dXNlcjpwYXNz'),
+    (r'password="escaped \"quote\" suffix" other=visible', 'suffix'),
+    (r"password='escaped \'quote\' suffix' other=visible", 'suffix'),
+])
+def test_redacts_complete_credentials(text, secret):
+    redacted = redact_text(text)
+    assert secret not in redacted
+    assert secret.split()[-1] not in redacted
+    assert REDACTED in redacted
+    if "visible" in text:
+        assert "visible" in redacted
+
+
+def test_formatter_redacts_credentials_in_exception():
+    try:
+        raise ValueError('password="multiple word secret"')
+    except ValueError:
+        record = logging.LogRecord("test", logging.ERROR, __file__, 1,
+                                   "Request failed", (), sys.exc_info())
+    rendered = SensitiveDataFormatter().format(record)
+    assert "word secret" not in rendered
+    assert "ValueError" in rendered

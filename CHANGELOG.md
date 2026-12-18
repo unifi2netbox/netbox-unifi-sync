@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Security
+
+- Redact complete quoted credentials, including whitespace and escaped quotes,
+  from logs and audit text. Also redact Basic authorization credentials.
+
 ### Fixed
 
 - Add static `US8` and `US 8` aliases for the US-8: eight Gigabit copper ports,

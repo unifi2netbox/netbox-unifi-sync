@@ -47,6 +47,13 @@ continues to synchronize only its supported template types listed below.
 
 This keeps curated overrides intact while inheriting rich template data from community specs.
 
+The plain US-8 is recognized through both `US8` and `US 8` API model strings.
+Its static fallback supplies part number `US-8`, height `0`, eight
+`1000base-t` ports and PoE budget `0`, independently of community-data availability.
+When library data is available, its richer interface definitions (including
+PoE input/passthrough metadata) take precedence over the fallback port layout.
+Imported curated device types continue to be reused without replacing templates.
+
 ## Upstream Refresh Options
 
 ### Runtime (automatic)

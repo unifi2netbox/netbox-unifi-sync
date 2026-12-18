@@ -4,6 +4,8 @@
 # Keys: model strings as returned by UniFi APIs.
 UNIFI_MODEL_SPECS = {
     # Switches
+    "US8": {"part_number": "US-8", "u_height": 0, "ports": [("Port {n}", "1000base-t", 8)], "poe_budget": 0},
+    "US 8": {"part_number": "US-8", "u_height": 0, "ports": [("Port {n}", "1000base-t", 8)], "poe_budget": 0},
     "US8P60": {"part_number": "US-8-60W", "u_height": 0, "ports": [("Port {n}", "1000base-t", 8)], "poe_budget": 60},
     "US 8 60W": {"part_number": "US-8-60W", "u_height": 0, "ports": [("Port {n}", "1000base-t", 8)], "poe_budget": 60},
     "US8P150": {"part_number": "US-8-150W", "u_height": 0, "ports": [("Port {n}", "1000base-t", 8), ("SFP {n}", "1000base-x-sfp", 2)], "poe_budget": 150},

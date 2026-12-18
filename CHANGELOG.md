@@ -6,6 +6,11 @@ All notable changes to this project are documented in this file.
 
 ### Fixed
 
+- Add static `US8` and `US 8` aliases for the US-8: eight Gigabit copper ports,
+  desktop height and no PoE budget. These supply fallback specs when community
+  data is unavailable while preserving richer library templates when present.
+  Device-type creation failures now log the model and underlying ORM error
+  (#39).
 - Release each sync worker thread's Django database connections when its task
   ends. With Django's connection pool enabled (the default in netbox-docker
   5.1.2), worker threads kept their connections, the pool ran dry, lookups timed

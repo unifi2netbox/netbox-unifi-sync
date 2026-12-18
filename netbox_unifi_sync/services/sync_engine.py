@@ -2991,7 +2991,7 @@ def process_device(unifi, nb, site, device, nb_ubiquity, tenant, unifi_device_ip
                         logger.error("Failed to recover duplicate device type after create conflict")
                         return
                 else:
-                    logger.error("Failed to create device type in NetBox")
+                    logger.error("Failed to create device type %s in NetBox: %s", device_model, e)
                     return
         # Ensure device type has correct specs (ports, PoE, part number, etc.)
         # A type matched by part number was curated by someone else (for example

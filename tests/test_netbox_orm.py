@@ -199,3 +199,39 @@ def test_setting_generic_fk_with_int_writes_object_id_with_attname():
     assert instance.assigned_object_id == 4
     # The GFK descriptor itself must not have been written with the int.
     assert not hasattr(instance, "assigned_object")
+
+
+def test_lookup_failures_are_not_reported_as_missing_objects(monkeypatch):
+    import pytest
+    from unittest.mock import Mock
+
+    class LookupModel:
+        class DoesNotExist(Exception):
+            pass
+
+    endpoint = _Endpoint(LookupModel)
+    failure = RuntimeError("database connection pool exhausted")
+    queryset = Mock()
+    queryset.get.side_effect = failure
+    queryset.filter.side_effect = failure
+    queryset.__iter__ = Mock(side_effect=failure)
+    monkeypatch.setattr(endpoint, "_qs", lambda: queryset)
+    for lookup in [lambda: endpoint.get(1), lambda: endpoint.get(name="switch"),
+                   lambda: endpoint.filter(name="switch"), endpoint.all]:
+        with pytest.raises(RuntimeError) as caught:
+            lookup()
+        assert caught.value is failure
+
+
+def test_missing_primary_key_still_returns_none(monkeypatch):
+    from unittest.mock import Mock
+
+    class LookupModel:
+        class DoesNotExist(Exception):
+            pass
+
+    endpoint = _Endpoint(LookupModel)
+    queryset = Mock()
+    queryset.get.side_effect = LookupModel.DoesNotExist()
+    monkeypatch.setattr(endpoint, "_qs", lambda: queryset)
+    assert endpoint.get(1) is None
